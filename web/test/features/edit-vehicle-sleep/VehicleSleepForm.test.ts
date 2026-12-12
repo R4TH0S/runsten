@@ -147,6 +147,20 @@ describe('VehicleSleepForm', () => {
     expect(w.find('[role="status"]').text()).toBe('Idle time saved.')
   })
 
+  it('ignores overlapping submit and reset while a save is pending', async () => {
+    let done: (v: unknown) => void = () => {}
+    api.setVehicleSleep.mockReturnValue(new Promise((resolve) => (done = resolve)))
+    const w = form(custom)
+    await type(w, '15')
+    await w.find('form').trigger('submit')
+    await w.find('form').trigger('submit')
+    await w.find('button.reset').trigger('click')
+    expect(api.setVehicleSleep).toHaveBeenCalledTimes(1)
+    expect(api.setVehicleSleep).toHaveBeenCalledWith(custom.id, { idle_before_sleep_minutes: 15 })
+    done({ ...custom, idle_before_sleep_minutes: 15 })
+    await flushPromises()
+  })
+
   it.each([
     [
       new ApiError(400, 'invalid_body', 'body.idle_before_sleep_minutes: must be >= 3'),

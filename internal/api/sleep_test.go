@@ -79,10 +79,13 @@ func TestPutVehicleSleep(t *testing.T) {
 		}
 	}
 
-	// Tesla Fleet API vehicles accept the setting too.
+	// Tesla Fleet API vehicles accept the setting too, and PUT /model preserves it in the response.
 	e.reader.vehicles[account][0].Provider = "tesla_fleet"
 	if resp, body := put(car, `{"idle_before_sleep_minutes":12}`); resp.status != http.StatusOK || str(idle(body)) != "12" {
 		t.Errorf("tesla_fleet: %d %s", resp.status, body)
+	}
+	if resp, body := do(t, noFollow(), http.MethodPut, u+car+"/model", jsonType, `{"variant_id":null,"ac_max_kw":null}`, c); resp.status != http.StatusOK || str(idle(body)) != "12" {
+		t.Errorf("put model after sleep: %d %s", resp.status, body)
 	}
 	e.reader.vehicles[account][0].Provider = "tesla"
 

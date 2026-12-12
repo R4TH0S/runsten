@@ -92,6 +92,7 @@ async function send(body: SleepChoice) {
 }
 
 async function submit() {
+  if (isPending.value) return
   sent.value = true
   const body = checked.value.body
   if (!body) return focusSummary()
@@ -100,6 +101,7 @@ async function submit() {
 
 // Resetting takes its button away: the focus goes to the field.
 async function resetToDefault() {
+  if (isPending.value) return
   sent.value = false
   if (await send({ idle_before_sleep_minutes: null })) document.getElementById(id.value)?.focus()
 }
