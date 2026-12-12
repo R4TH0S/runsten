@@ -1295,7 +1295,7 @@
   },
   "vehicleSleep": {
     "title": "Veille",
-    "help": "Minutes pendant lesquelles la voiture reste stationnée et inactive avant que Runsten ne suspende les lectures en direct pour la laisser s'endormir ({min} à {max}, par défaut {defaultMinutes}). Réglez-la au-dessus de vos arrêts courts habituels ; la voiture restera éveillée d'autant plus longtemps à chaque arrêt.",
+    "help": "Minutes pendant lesquelles la voiture reste stationnée et inactive avant que Runsten ne suspende les lectures en direct pour la laisser s'endormir ({min} à {max}, par défaut {defaultMinutes}). Réglez ce délai au-dessus de vos arrêts courts habituels ; la voiture restera éveillée d'autant plus longtemps à chaque arrêt.",
     "field": "Délai avant la veille",
     "unit": "min",
     "save": "Enregistrer",

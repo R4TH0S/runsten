@@ -38,7 +38,7 @@ A Tesla stays awake while it is read, and an awake car loses a few kWh a day. Ru
 
 - Every minute, it asks Tesla whether the car is awake: that does not wake it.
 - While the car is awake, Runsten reads its data every minute, every 15 seconds while it drives.
-- Once the car has been parked, not charging and idle for 3 minutes, Runsten stops reading its data for 15 minutes. While someone is in the car, a door or trunk is open, or climate or preconditioning runs (outside Keep, Dog or Camp mode and Cabin Overheat Protection), that timer waits; Sentry Mode does not hold it back, as it can run for hours. If the car falls asleep, it is left alone until it wakes up; if not, the reading resumes, and stops again after the same idle time.
+- Once the car has been parked, not charging and idle for 3 minutes, Runsten stops reading its data for 15 minutes. While someone is in the car, a door or trunk is open, or climate or preconditioning runs (outside Keep, Dog or Camp mode and Cabin Overheat Protection), that timer waits, for up to 30 minutes; Sentry Mode does not hold it back, as it can run for hours. If the car falls asleep, it is left alone until it wakes up; if not, the reading resumes, and stops again after the same idle time.
 - An asleep car is never woken: what it measured while asleep is read when it wakes up.
 - While it sleeps, Runsten also asks Tesla, about once an hour, for the last data the car reported (Tesla's cache), which does not wake it either. If the car reported something new, its state (charge, range, temperatures, locks, doors) is refreshed with the car's own times, which can be hours old. This never creates nor changes a trip or a charge, and there is no position in it. A car that Tesla does not serve this for is not asked again.
 

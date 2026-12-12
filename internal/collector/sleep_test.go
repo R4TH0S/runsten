@@ -352,3 +352,45 @@ func TestSleepWindowIdleBeforeOverride(t *testing.T) {
 		t.Errorf("after sleep: activity %+v, want asleep", vs.activity)
 	}
 }
+
+// TestSleepWindowBusyCap: a Busy signal that stays true longer than maxBusy (a trunk
+// left open overnight, a stuck sensor) stops deferring the sleep window once maxBusy
+// passes, so the car can still fall asleep and does not spend the daily quota.
+func TestSleepWindowBusyCap(t *testing.T) {
+	t.Run("falls asleep once cap passes", func(t *testing.T) {
+		c, car, _, clk := newSleepy(t)
+		car.busy = func(time.Time) bool { return true }
+		t0 := clk.Now()
+		run(t, c, clk, 2*time.Hour)
+		// Read every minute during maxBusy (30 min) + IdleBefore (3 min).
+		if n := countIn(car.calls[carData], t0, t0.Add(33*time.Minute)); n < 32 || n > 34 {
+			t.Errorf("first 33 min: data read %d times, want 32 to 34", n)
+		}
+		// After 33 min the window opens, the car falls asleep, and busySince is cleared.
+		if n := countIn(car.calls[carData], t0.Add(34*time.Minute), t0.Add(2*time.Hour)); n != 0 {
+			t.Errorf("data read %d times after cap window opened: car never slept", n)
+		}
+		vs := c.vehicles["p"]
+		if !vs.activity.Asleep || vs.activity.Busy || !vs.busySince.IsZero() {
+			t.Errorf("after sleep: activity %+v, busySince %v", vs.activity, vs.busySince)
+		}
+	})
+
+	t.Run("stays awake across windows without resetting cap", func(t *testing.T) {
+		c, car, _, clk := newSleepy(t)
+		car.sleepAfter = 24 * time.Hour
+		car.busy = func(time.Time) bool { return true }
+		t0 := clk.Now()
+		run(t, c, clk, 70*time.Minute)
+		// First window: [33m, 48m]; resumed [48m, 51m]; second window: [51m, 66m].
+		if n := countIn(car.calls[carData], t0.Add(34*time.Minute), t0.Add(48*time.Minute)); n != 0 {
+			t.Errorf("data read %d times in first window", n)
+		}
+		if n := countIn(car.calls[carData], t0.Add(48*time.Minute), t0.Add(52*time.Minute)); n < 3 || n > 4 {
+			t.Errorf("data read %d times between windows, want 3 or 4", n)
+		}
+		if n := countIn(car.calls[carData], t0.Add(52*time.Minute), t0.Add(66*time.Minute)); n != 0 {
+			t.Errorf("data read %d times in second window: cap was reset", n)
+		}
+	})
+}
